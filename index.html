@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>duck.lk_ | Visual Storytelling, Typography &amp; Web Portfolio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Noto Sans Tamil for crisp multilingual quote samples -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070709',
+            charcoal: '#101014',
+            cardbg: '#14141a',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    body {
+      background-color: #070709;
+      color: #f4f4f5;
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Hero Radial Glow & Subtle Grid */
+    .hero-glow {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.16) 0%, rgba(168, 85, 247, 0.08) 32%, rgba(7, 7, 9, 0) 68%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* ============================================================
+       VIRAL REEL-STYLE FLYING ASSEMBLY ANIMATION SYSTEM
+       Elements start scattered in 3D space (offset X/Y, rotated, scaled)
+       and fly smoothly into place when `.assembled` is applied.
+       ============================================================ */
+    .fly-item {
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      filter: blur(6px);
+      transition:
+        transform 0.9s var(--spring-ease),
+        opacity 0.75s ease-out,
+        filter 0.75s ease-out;
+    }
+
+    /* Initial scattered flight vectors */
+    .fly-from-top {
+      transform: translate3d(0, -64px, 0) scale(0.92);
+    }
+    .fly-from-bottom {
+      transform: translate3d(0, 76px, 0) scale(0.92);
+    }
+    .fly-from-left {
+      transform: translate3d(-85px, 24px, 0) rotate(-4deg) scale(0.92);
+    }
+    .fly-from-right {
+      transform: translate3d(85px, 24px, 0) rotate(4deg) scale(0.92);
+    }
+    .fly-from-tl {
+      transform: translate3d(-70px, -55px, 0) rotate(-6deg) scale(0.88);
+    }
+    .fly-from-tr {
+      transform: translate3d(70px, -55px, 0) rotate(6deg) scale(0.88);
+    }
+    .fly-from-bl {
+      transform: translate3d(-75px, 65px, 0) rotate(-5deg) scale(0.9);
+    }
+    .fly-from-br {
+      transform: translate3d(75px, 65px, 0) rotate(5deg) scale(0.9);
+    }
+    .fly-pop-spring {
+      transform: translate3d(0, 48px, 0) scale(0.75);
+      transition-timing-function: var(--bounce-ease), ease-out, ease-out;
+    }
+
+    /* Assembled final resting state */
+    .fly-item.assembled {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+
+    /* ============================================================
+       INTERACTIVE 3D TILT & GLARE CARDS
+       ============================================================ */
+    .tilt-wrapper {
+      perspective: 1100px;
+    }
+
+    .glass-card {
+      position: relative;
+      background: rgba(20, 20, 26, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 22px 48px -16px rgba(56, 189, 248, 0.18);
+    }
+
+    .card-glare {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 65%);
+    }
+
+    .glass-card:hover .card-glare {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       ORBIT ENTRANCE: cards glide in along a gentle circular arc
+       with only a slight tilt, then settle into place
+       ============================================================ */
+    .fly-orbit-cw { transform: translate3d(-150px, 40px, 0) rotate(-12deg) scale(0.7); }
+    .fly-orbit-ccw { transform: translate3d(150px, 40px, 0) rotate(12deg) scale(0.7); }
+
+    .fly-orbit-cw.assembled { transition: none; animation: orbitCW 1.9s cubic-bezier(0.45, 0.05, 0.35, 1) both; }
+    .fly-orbit-ccw.assembled { transition: none; animation: orbitCCW 1.9s cubic-bezier(0.45, 0.05, 0.35, 1) both; }
+
+    @keyframes orbitCW {
+      0%   { opacity: 0; filter: blur(6px); transform: translate3d(-150px, 40px, 0) rotate(-12deg) scale(0.7); }
+      25%  { opacity: 1; filter: blur(3px); transform: translate3d(-70px, -70px, 0) rotate(-8deg) scale(0.82); }
+      50%  { filter: blur(1px); transform: translate3d(70px, -40px, 0) rotate(6deg) scale(0.92); }
+      75%  { filter: blur(0); transform: translate3d(40px, 18px, 0) rotate(3deg) scale(0.98); }
+      90%  { transform: translate3d(-8px, 0, 0) rotate(-1deg) scale(1.01); }
+      100% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+    @keyframes orbitCCW {
+      0%   { opacity: 0; filter: blur(6px); transform: translate3d(150px, 40px, 0) rotate(12deg) scale(0.7); }
+      25%  { opacity: 1; filter: blur(3px); transform: translate3d(70px, -70px, 0) rotate(8deg) scale(0.82); }
+      50%  { filter: blur(1px); transform: translate3d(-70px, -40px, 0) rotate(-6deg) scale(0.92); }
+      75%  { filter: blur(0); transform: translate3d(-40px, 18px, 0) rotate(-3deg) scale(0.98); }
+      90%  { transform: translate3d(8px, 0, 0) rotate(1deg) scale(1.01); }
+      100% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+
+    /* Featured Projects cards: extra-gentle motion */
+    .project-card.fly-orbit-cw { transform: translate3d(-40px, 30px, 0) rotate(-2deg) scale(0.92); }
+    .project-card.fly-orbit-ccw { transform: translate3d(40px, 30px, 0) rotate(2deg) scale(0.92); }
+    .project-card.fly-orbit-cw.assembled { animation: projCW 1.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .project-card.fly-orbit-ccw.assembled { animation: projCCW 1.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes projCW {
+      0%   { opacity: 0; filter: blur(5px); transform: translate3d(-40px, 30px, 0) rotate(-2deg) scale(0.92); }
+      60%  { opacity: 1; filter: blur(0); transform: translate3d(8px, -6px, 0) rotate(0.5deg) scale(1.01); }
+      100% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+    @keyframes projCCW {
+      0%   { opacity: 0; filter: blur(5px); transform: translate3d(40px, 30px, 0) rotate(2deg) scale(0.92); }
+      60%  { opacity: 1; filter: blur(0); transform: translate3d(-8px, -6px, 0) rotate(-0.5deg) scale(1.01); }
+      100% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+
+    /* ============================================================
+       COLOR POP: aurora blobs, animated gradients, accent borders
+       ============================================================ */
+    header.sticky::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #f59e0b, #34d399, #38bdf8);
+      background-size: 200% 100%; animation: slideHue 8s linear infinite;
+    }
+    @keyframes slideHue { to { background-position: 200% 0; } }
+
+    .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: 0.38; animation: blobFloat 14s ease-in-out infinite; }
+    .blob-1 { width: 320px; height: 320px; background: #ec4899; top: -60px; left: -80px; }
+    .blob-2 { width: 360px; height: 360px; background: #38bdf8; top: 40px; right: -110px; animation-delay: -4s; }
+    .blob-3 { width: 280px; height: 280px; background: #f59e0b; bottom: -90px; left: 28%; animation-delay: -8s; opacity: 0.26; }
+    .blob-4 { width: 260px; height: 260px; background: #8b5cf6; bottom: 20px; right: 18%; animation-delay: -2s; opacity: 0.3; }
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.08); }
+      66% { transform: translate(-30px, 28px) scale(0.94); }
+    }
+
+    .animated-gradient-text {
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fbbf24, #34d399, #38bdf8);
+      background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: slideHue 9s linear infinite;
+    }
+
+    .btn-grad {
+      background: linear-gradient(120deg, #38bdf8, #a855f7, #ec4899);
+      background-size: 200% 100%; color: #0b0b10;
+      transition: background-position 0.4s ease, transform 0.2s ease;
+    }
+    .btn-grad:hover { background-position: 100% 0; }
+
+    .glass-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: linear-gradient(135deg, var(--c1, #38bdf8), var(--c2, #a855f7));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.6;
+    }
+    .project-card:nth-child(1) .glass-card { --c1: #f59e0b; --c2: #ec4899; box-shadow: 0 18px 50px -24px rgba(245, 158, 11, 0.45); }
+    .project-card:nth-child(2) .glass-card { --c1: #a855f7; --c2: #38bdf8; box-shadow: 0 18px 50px -24px rgba(168, 85, 247, 0.5); }
+
+    .metric-tile { transition: transform 0.25s ease, border-color 0.25s ease; }
+    .metric-tile:hover { transform: translateY(-3px); }
+    .accent-card { position: relative; overflow: hidden; }
+    .accent-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+    }
+    .accent-card::after {
+      content: ""; position: absolute; width: 140px; height: 140px; right: -50px; bottom: -60px; border-radius: 9999px;
+      background: var(--a1); filter: blur(55px); opacity: 0.18; pointer-events: none;
+    }
+
+    .quote-card { position: relative; overflow: hidden; }
+    .quote-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, var(--q1), var(--q2));
+    }
+    .quote-card::after {
+      content: ""; position: absolute; width: 160px; height: 160px; left: 50%; bottom: -80px; transform: translateX(-50%);
+      border-radius: 9999px; background: var(--q1); filter: blur(60px); opacity: 0.2; pointer-events: none;
+    }
+
+    .section-tint-pink { background-image: radial-gradient(ellipse at 15% 0%, rgba(236, 72, 153, 0.10), transparent 55%); }
+    .section-tint-sky { background-image: radial-gradient(ellipse at 85% 0%, rgba(56, 189, 248, 0.10), transparent 55%); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blob, .animated-gradient-text, header.sticky::after { animation: none !important; }
+      .fly-item, .fly-orbit-cw.assembled, .fly-orbit-ccw.assembled {
+        animation: none !important; transition: none !important;
+        opacity: 1 !important; filter: none !important; transform: none !important;
+      }
+    }
+
+    /* Pulse ring on Replay Intro button */
+    @keyframes subtlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+    }
+    .replay-pulse {
+      animation: subtlePulse 2.6s infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/25 selection:text-sky-200">
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-2xl bg-zinc-900/95 border border-sky-400/40 px-4 py-3 text-sm text-zinc-100 shadow-2xl backdrop-blur-md">
+    <span class="h-2 w-2 rounded-full bg-sky-400 animate-ping"></span>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-obsidian/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 gap-2">
+      <!-- Brand Identity -->
+      <a href="#top" data-fly="hero" data-delay="40" class="fly-item fly-from-tl flex items-center gap-2.5 group shrink-0">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold tracking-tight text-white text-base sm:text-lg">duck.lk_</span>
+            <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified Creator">
+              <path d="M12 2L14.8 4.2L18.4 4.1L19.6 7.5L22.5 9.6L21.5 13L22.5 16.4L19.6 18.5L18.4 21.9L14.8 21.8L12 24L9.2 21.8L5.6 21.9L4.4 18.5L1.5 16.4L2.5 13L1.5 9.6L4.4 7.5L5.6 4.1L9.2 4.2L12 2ZM10.4 16.2L17.2 9.4L15.8 8L10.4 13.4L8.2 11.2L6.8 12.6L10.4 16.2Z" />
+            </svg>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-none">Typography · Squads · Web</p>
+        </div>
+      </a>
+
+      <!-- Staggered Nav Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-400">
+        <a href="#work" data-fly="hero" data-delay="110" class="fly-item fly-from-top hover:text-white transition">Projects</a>
+        <a href="#quotes-preview" data-fly="hero" data-delay="160" class="fly-item fly-from-top hover:text-white transition">Typography</a>
+        <a href="#toolkit" data-fly="hero" data-delay="210" class="fly-item fly-from-top hover:text-white transition">Capabilities</a>
+        <a href="#contact" data-fly="hero" data-delay="260" class="fly-item fly-from-top hover:text-white transition">Collaborate</a>
+      </nav>
+
+      <!-- Right Controls: Replay Intro + Live Site -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="replay-btn" onclick="replayFlyingIntro()" data-fly="hero" data-delay="180"
+                class="fly-item fly-from-top replay-pulse inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 border border-white/15 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-sky-400/60 hover:text-sky-300 active:scale-95 transition"
+                title="Replay flying assembly entrance animation">
+          <svg class="h-3.5 w-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Replay Intro</span>
+        </button>
+
+        <a href="https://xducklk.github.io/Duck/" target="_blank" rel="noopener noreferrer" data-fly="hero" data-delay="240"
+           class="fly-item fly-from-tr inline-flex items-center gap-1.5 rounded-xl bg-sky-500/15 border border-sky-400/35 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-300 hover:bg-sky-500/25 hover:text-white transition">
+          <span>Live Site</span>
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Multi-Vector Flying Assembly -->
+  <section id="top" class="relative overflow-hidden hero-glow pt-14 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6">
+    <div class="aurora" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span><span class="blob blob-4"></span></div>
+    <div class="relative z-10 mx-auto max-w-4xl text-center">
+      <!-- Floating Status Badge -->
+      <div data-fly="hero" data-delay="120"
+           class="fly-item fly-pop-spring inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/90 px-4 py-1.5 text-xs text-zinc-300 mb-6 shadow-lg">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Visual Storytelling · Squad Architecture · Web Portals</span>
+      </div>
+
+      <!-- Staggered Headline Lines -->
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.12]">
+        <span data-fly="hero" data-delay="220" class="fly-item fly-from-left block">
+          Minimalist Visuals,
+        </span>
+        <span data-fly="hero" data-delay="330" class="fly-item fly-from-right block mt-1 animated-gradient-text">
+          Typography &amp; Web Builds
+        </span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p data-fly="hero" data-delay="440" class="fly-item fly-from-bottom mt-5 text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto leading-relaxed">
+        I’m <span class="font-bold text-white">duck.lk_</span> — crafting high-contrast dark-mode TikTok quote edits, community squad identities, and interactive web portals.
+      </p>
+      <p data-fly="hero" data-delay="520" class="fly-item fly-from-bottom mt-2 text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto">
+        Blending emotionally resonant storytelling, sharp cultural satire, and responsive web interfaces across Sinhala, Singlish, Tamil, and English.
+      </p>
+
+      <!-- Flying CTA Buttons -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <a href="https://xducklk.github.io/Duck/" target="_blank" rel="noopener noreferrer" data-fly="hero" data-delay="600"
+           class="fly-item fly-from-bl w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl btn-grad px-6 py-3.5 text-sm font-bold shadow-xl shadow-fuchsia-500/20 hover:scale-[1.02] transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582" />
+          </svg>
+          <span>Visit Live Portal (xducklk.github.io/Duck)</span>
+        </a>
+
+        <a href="https://www.tiktok.com/@duck.lk_" target="_blank" rel="noopener noreferrer" data-fly="hero" data-delay="680"
+           class="fly-item fly-from-bottom w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-zinc-900/90 px-6 py-3.5 text-sm font-semibold text-white hover:border-sky-400/50 hover:bg-zinc-800 hover:scale-[1.02] transition">
+          <svg class="h-4 w-4 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+          <span>TikTok (@duck.lk_)</span>
+        </a>
+
+        <a href="#contact" data-fly="hero" data-delay="750"
+           class="fly-item fly-from-br w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-zinc-950/60 px-5 py-3.5 text-sm font-medium text-zinc-300 hover:text-white hover:border-white/30 transition">
+          <span>Collaborate</span>
+        </a>
+      </div>
+
+      <!-- Flying Metrics Strip -->
+      <div class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+        <div data-fly="hero" data-delay="800" class="fly-item fly-from-bl metric-tile rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-zinc-900/65 p-3.5 backdrop-blur-md">
+          <p class="text-lg sm:text-xl font-extrabold text-amber-300">9:16</p>
+          <p class="text-xs text-zinc-400">TikTok Quote Edits</p>
+        </div>
+        <div data-fly="hero" data-delay="860" class="fly-item fly-from-bottom metric-tile rounded-2xl border border-fuchsia-400/30 bg-gradient-to-br from-fuchsia-500/15 to-zinc-900/65 p-3.5 backdrop-blur-md">
+          <p class="text-lg sm:text-xl font-extrabold text-purple-300">Squads</p>
+          <p class="text-xs text-zinc-400">Founder &amp; Identity Kits</p>
+        </div>
+        <div data-fly="hero" data-delay="920" class="fly-item fly-from-bottom metric-tile rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/15 to-zinc-900/65 p-3.5 backdrop-blur-md">
+          <p class="text-lg sm:text-xl font-extrabold text-emerald-300">4 Langs</p>
+          <p class="text-xs text-zinc-400">EN · Singlish · SI · TA</p>
+        </div>
+        <div data-fly="hero" data-delay="980" class="fly-item fly-from-br metric-tile rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/15 to-zinc-900/65 p-3.5 backdrop-blur-md">
+          <p class="text-lg sm:text-xl font-extrabold text-sky-400">Live Web</p>
+          <p class="text-xs text-zinc-400">Member Credential Hub</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated Projects Section -->
+  <section id="work" class="section-tint-pink py-16 px-4 sm:px-6 border-t border-white/5">
+    <div class="mx-auto max-w-6xl">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div data-fly="scroll" data-delay="50" class="fly-item fly-from-left">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Curated Showcase</span>
+          <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-white">Featured Projects</h2>
+          <p class="mt-1 text-sm text-zinc-400">Tap any card to inspect the full case study, creative decisions, and deliverables.</p>
+        </div>
+
+        <!-- Staggered Flying Filter Pills -->
+        <div id="filter-buttons" class="flex flex-wrap gap-2">
+          <button data-filter="all" data-fly="scroll" data-delay="80"
+                  class="fly-item fly-pop-spring filter-btn rounded-xl bg-white text-zinc-950 px-3.5 py-2 text-xs font-bold shadow-md transition">
+            All
+          </button>
+          <button data-filter="tiktok" data-fly="scroll" data-delay="140"
+                  class="fly-item fly-pop-spring filter-btn rounded-xl bg-zinc-900 text-zinc-300 border border-white/10 px-3.5 py-2 text-xs font-medium hover:text-white transition">
+            TikTok &amp; Typography
+          </button>
+          <button data-filter="branding" data-fly="scroll" data-delay="200"
+                  class="fly-item fly-pop-spring filter-btn rounded-xl bg-zinc-900 text-zinc-300 border border-white/10 px-3.5 py-2 text-xs font-medium hover:text-white transition">
+            Branding &amp; Squads
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Column Project Grid with 3D Tilt & Flying Entrances -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Project 1: TikTok & Typography -->
+        <div data-category="tiktok" data-fly="scroll" data-delay="100" class="project-card fly-item fly-orbit-cw tilt-wrapper">
+          <article onclick="openProjectModal('tiktok-edits')"
+                   class="glass-card h-full rounded-3xl p-6 cursor-pointer flex flex-col justify-between">
+            <div class="card-glare"></div>
+            <div>
+              <!-- Preview Mockup -->
+              <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 via-black to-zinc-950 border border-white/10 p-5 mb-5">
+                <div class="flex items-center justify-between text-xs text-zinc-400 mb-3">
+                  <span class="font-mono text-zinc-300">@duck.lk_</span>
+                  <span class="rounded-md bg-amber-400/15 border border-amber-400/25 px-2 py-0.5 text-[10px] font-bold text-amber-300">9:16 VERTICAL</span>
+                </div>
+                <div class="rounded-xl bg-zinc-950/95 border border-white/5 p-4 text-center">
+                  <p class="text-sm font-medium text-zinc-100 italic leading-relaxed">
+                    “Not every story needs noise—sometimes a dark screen and one honest line say it all.”
+                  </p>
+                  <p class="mt-2 text-[10px] tracking-widest uppercase text-zinc-500">— duck.lk_ Typography Series</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="rounded-lg bg-amber-500/10 border border-amber-400/20 px-2.5 py-1 text-xs font-semibold text-amber-300">
+                  TikTok &amp; Typography
+                </span>
+                <span class="text-xs text-zinc-400">Short-Form Edits</span>
+              </div>
+
+              <h3 class="text-xl font-bold text-white leading-snug">
+                duck.lk_ — Short-Form Visual Storytelling &amp; Quote Edits
+              </h3>
+              <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+                9:16 vertical typography edits blending emotional, romantic, and sharp satirical commentary tailored to Sri Lankan social culture across Sinhala, Singlish, Tamil, and English.
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
+              <a href="https://www.tiktok.com/@duck.lk_" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition">
+                <span>View on TikTok</span>
+              </a>
+              <span class="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition">Inspect Case &rarr;</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Project 2: Branding & Squads (Animal Squad & Akatsuki) -->
+        <div data-category="branding" data-fly="scroll" data-delay="220" class="project-card fly-item fly-orbit-ccw tilt-wrapper">
+          <article onclick="openProjectModal('squad-branding')"
+                   class="glass-card h-full rounded-3xl p-6 cursor-pointer flex flex-col justify-between">
+            <div class="card-glare"></div>
+            <div>
+              <!-- Preview Mockup -->
+              <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-purple-950/60 via-zinc-900 to-zinc-950 border border-purple-400/20 p-5 mb-5">
+                <div class="flex items-center justify-between text-xs text-purple-300 mb-3">
+                  <span class="font-semibold">SQUAD ARCHITECTURE</span>
+                  <span class="rounded-md bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold">FOUNDER &amp; CREATOR</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-xl bg-black/65 border border-white/10 p-3">
+                    <p class="text-xs font-extrabold text-amber-300">ANIMAL SQUAD</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Founder · 2024 Viral Run</p>
+                  </div>
+                  <div class="rounded-xl bg-black/65 border border-white/10 p-3">
+                    <p class="text-xs font-extrabold text-rose-300">AKATSUKI</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Experimental Squad</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="rounded-lg bg-purple-500/10 border border-purple-400/20 px-2.5 py-1 text-xs font-semibold text-purple-300">
+                  Branding &amp; Squads
+                </span>
+                <span class="text-xs text-zinc-400">Community Identity</span>
+              </div>
+
+              <h3 class="text-xl font-bold text-white leading-snug">
+                Animal Squad &amp; Akatsuki — Squad Identity &amp; Community Architecture
+              </h3>
+              <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+                Founded <span class="text-zinc-200 font-semibold">Animal Squad</span> in 2024—achieving rapid viral popularity within days before concluding later in 2024—alongside <span class="text-zinc-200 font-semibold">Akatsuki</span> as an experimental squad identity and prefix system.
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
+              <span class="text-xs text-zinc-400">Logos · Bio Standards</span>
+              <span class="text-xs font-semibold text-sky-400">Inspect Case &rarr;</span>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Interactive Quote & Typography Previewer -->
+  <section id="quotes-preview" class="py-16 px-4 sm:px-6 border-t border-white/5 bg-charcoal/55">
+    <div class="mx-auto max-w-5xl">
+      <div data-fly="scroll" data-delay="60" class="fly-item fly-from-top text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Live Typography Previewer</span>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-white">Signature Dark-Mode Quote Aesthetic</h2>
+        <p class="mt-2 text-sm text-zinc-400">
+          Switch languages below to preview how <span class="text-white font-semibold">duck.lk_</span> styles emotional, romantic, and relatable lines for mobile feeds.
+        </p>
+
+        <!-- Language Switcher Pills -->
+        <div class="mt-6 inline-flex rounded-2xl bg-zinc-950 p-1.5 border border-white/10 shadow-inner">
+          <button onclick="setQuoteLang('english')" id="btn-english"
+                  class="quote-lang-btn rounded-xl bg-white text-zinc-950 px-4 py-2 text-xs font-bold transition">
+            English
+          </button>
+          <button onclick="setQuoteLang('singlish')" id="btn-singlish"
+                  class="quote-lang-btn rounded-xl text-zinc-400 hover:text-white px-4 py-2 text-xs font-medium transition">
+            Singlish
+          </button>
+          <button onclick="setQuoteLang('tamil')" id="btn-tamil"
+                  class="quote-lang-btn rounded-xl text-zinc-400 hover:text-white px-4 py-2 text-xs font-medium transition">
+            Tamil
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Card 9:16 Dark Typography Frame Grid -->
+      <div id="quote-cards-container" data-fly="scroll" data-delay="180" class="fly-item fly-from-bottom grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities & Formats -->
+  <section id="toolkit" class="section-tint-sky py-16 px-4 sm:px-6 border-t border-white/5">
+    <div class="mx-auto max-w-6xl">
+      <div data-fly="scroll" data-delay="50" class="fly-item fly-from-left mb-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Capabilities</span>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-white">Formats &amp; Creative Stack</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div data-fly="scroll" data-delay="100" class="fly-item fly-orbit-cw accent-card rounded-2xl border border-white/10 bg-zinc-900/55 p-6 hover:border-sky-400/45 transition" style="--a1:#38bdf8;--a2:#6366f1">
+          <div class="text-sky-400 text-sm font-extrabold uppercase tracking-wider mb-2">01 · Social Edits</div>
+          <h3 class="text-lg font-bold text-white">9:16 Vertical Storytelling</h3>
+          <p class="mt-1.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            High-retention photo carousels, minimal kinetic text overlays, and clean dark-theme pacing designed for TikTok feeds.
+          </p>
+        </div>
+
+        <div data-fly="scroll" data-delay="200" class="fly-item fly-orbit-ccw accent-card rounded-2xl border border-white/10 bg-zinc-900/55 p-6 hover:border-purple-400/45 transition" style="--a1:#c084fc;--a2:#ec4899">
+          <div class="text-purple-400 text-sm font-extrabold uppercase tracking-wider mb-2">02 · Squad Identity</div>
+          <h3 class="text-lg font-bold text-white">Logos &amp; Community Systems</h3>
+          <p class="mt-1.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Scalable squad emblems, recruitment banners, official bio templates, and member prefix standards for creator communities.
+          </p>
+        </div>
+
+        <div data-fly="scroll" data-delay="300" class="fly-item fly-orbit-cw accent-card rounded-2xl border border-white/10 bg-zinc-900/55 p-6 hover:border-emerald-400/45 transition" style="--a1:#34d399;--a2:#facc15">
+          <div class="text-emerald-400 text-sm font-extrabold uppercase tracking-wider mb-2">03 · Web Portals</div>
+          <h3 class="text-lg font-bold text-white">Interactive Onboarding Apps</h3>
+          <p class="mt-1.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Responsive single-page web applications, applicant intake flows, and credential generators hosted live on GitHub Pages.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collaboration & Quick DM Builder -->
+  <section id="contact" class="py-16 px-4 sm:px-6 border-t border-white/5">
+    <div class="mx-auto max-w-4xl">
+      <div data-fly="scroll" data-delay="100" class="fly-item fly-pop-spring rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900 via-charcoal to-obsidian p-6 sm:p-10 shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+          <div class="md:col-span-3">
+            <span class="inline-block rounded-lg bg-sky-400/10 border border-sky-400/20 px-3 py-1 text-xs font-bold text-sky-300">
+              Collaborate · Squad Kits · Custom Web
+            </span>
+            <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold text-white">
+              Let’s build something clean.
+            </h2>
+            <p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+              Reach out for custom dark-mode quote edits, TikTok squad identity packs, or responsive web portals.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="https://xducklk.github.io/Duck/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-zinc-950 hover:bg-sky-300 transition">
+                <span>xducklk.github.io/Duck/</span>
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+              </a>
+
+              <button onclick="copyText('@duck.lk_', 'TikTok handle @duck.lk_ copied!')"
+                      class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-zinc-200 hover:border-sky-400/50 hover:text-white transition">
+                <span>Copy @duck.lk_</span>
+                <svg class="h-3.5 w-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick DM Builder -->
+          <div class="md:col-span-2 rounded-2xl border border-white/10 bg-black/55 p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-white mb-3">Quick DM Message Builder</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Select Service</label>
+                <select id="service-select" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+                  <option value="TikTok Quote & Typography Edit">TikTok Quote &amp; Typography Edit</option>
+                  <option value="Squad Identity & Branding Kit">Squad Identity &amp; Branding Kit</option>
+                  <option value="Custom Web Portal / Page">Custom Web Portal / Page</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Project Brief</label>
+                <input id="project-note" type="text" placeholder="e.g., Squad logo & onboarding portal..."
+                       class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none" />
+              </div>
+              <button onclick="copyInquiryMessage()"
+                      class="w-full rounded-xl bg-sky-500/20 border border-sky-400/40 py-2.5 text-xs font-bold text-sky-300 hover:bg-sky-500/30 hover:text-white transition">
+                Copy DM Text for TikTok
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-8 px-4 sm:px-6 text-center text-xs text-zinc-500">
+    <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© <span id="year"></span> <span class="text-zinc-300 font-semibold">duck.lk_</span> · All Rights Reserved.</p>
+      <div class="flex items-center gap-5">
+        <a href="https://xducklk.github.io/Duck/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">
+          xducklk.github.io/Duck/
+        </a>
+        <a href="https://www.tiktok.com/@duck.lk_" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition">
+          TikTok (@duck.lk_)
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4" onclick="closeProjectModal(event)">
+    <div id="modal-panel" class="relative w-full max-w-lg rounded-3xl border border-white/15 bg-zinc-950 p-6 sm:p-7 shadow-2xl transform scale-95 opacity-0 transition-all duration-300" onclick="event.stopPropagation()">
+      <button onclick="closeProjectModal()" aria-label="Close modal"
+              class="absolute top-5 right-5 rounded-xl bg-zinc-900 border border-white/10 p-2 text-zinc-400 hover:text-white transition">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <span id="modal-badge" class="inline-block rounded-lg bg-sky-500/15 border border-sky-400/25 px-2.5 py-1 text-xs font-bold text-sky-300">
+        Category
+      </span>
+      <h3 id="modal-title" class="mt-3 text-xl sm:text-2xl font-extrabold text-white">Project Title</h3>
+      <p id="modal-summary" class="mt-3 text-sm text-zinc-300 leading-relaxed"></p>
+
+      <div class="mt-5 rounded-2xl border border-white/10 bg-zinc-900/75 p-4">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Key Highlights &amp; Deliverables</h4>
+        <ul id="modal-bullets" class="space-y-2 text-xs sm:text-sm text-zinc-300 list-disc list-inside"></ul>
+      </div>
+
+      <div id="modal-cta-wrap" class="mt-6 flex flex-wrap items-center justify-end gap-3">
+        <!-- Dynamic CTA -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Scripts: Flying Assembly Engine, 3D Card Tilt, Filter, Quote Switcher, Modals -->
+  <script>
+    // Set current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ============================================================
+    // 1. VIRAL REEL-STYLE FLYING ASSEMBLY ANIMATION ENGINE
+    // ============================================================
+    function triggerElementAssembly(el) {
+      const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+      setTimeout(() => {
+        el.classList.add('assembled');
+      }, delay);
+    }
+
+    // IntersectionObserver for scroll-triggered flying assembly
+    const scrollObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            triggerElementAssembly(entry.target);
+            scrollObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    function initFlyingAnimations() {
+      const heroItems = document.querySelectorAll('[data-fly="hero"]');
+      heroItems.forEach((el) => triggerElementAssembly(el));
+
+      const scrollItems = document.querySelectorAll('[data-fly="scroll"]');
+      scrollItems.forEach((el) => scrollObserver.observe(el));
+    }
+
+    // Replay Intro Button Handler: resets all items to scattered positions & flies them back in
+    function replayFlyingIntro() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const allFlyItems = document.querySelectorAll('.fly-item');
+      allFlyItems.forEach((el) => {
+        el.classList.remove('assembled');
+      });
+
+      // Force reflow so browser registers the scattered start state before flying in
+      void document.body.offsetHeight;
+
+      setTimeout(() => {
+        const heroItems = document.querySelectorAll('[data-fly="hero"]');
+        heroItems.forEach((el) => triggerElementAssembly(el));
+
+        const scrollItems = document.querySelectorAll('[data-fly="scroll"]');
+        scrollItems.forEach((el) => scrollObserver.observe(el));
+      }, 140);
+
+      showToast('Replaying flying entrance animation!');
+    }
+
+    window.addEventListener('DOMContentLoaded', initFlyingAnimations);
+
+    // ============================================================
+    // 2. INTERACTIVE 3D TILT & GLARE ON PROJECT CARDS
+    // ============================================================
+    document.querySelectorAll('.tilt-wrapper').forEach((wrapper) => {
+      const card = wrapper.querySelector('.glass-card');
+      const glare = wrapper.querySelector('.card-glare');
+
+      wrapper.addEventListener('mousemove', (e) => {
+        const rect = wrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = ((y - centerY) / centerY) * -6;
+        const rotateY = ((x - centerX) / centerX) * 6;
+
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+        if (glare) {
+          const glareX = (x / rect.width) * 100;
+          const glareY = (y / rect.height) * 100;
+          glare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.16), transparent 65%)`;
+        }
+      });
+
+      wrapper.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    // ============================================================
+    // 3. TOAST & CLIPBOARD HELPERS
+    // ============================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function copyText(text, successMsg) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(successMsg || 'Copied!');
+      } catch (err) {
+        showToast('Copy failed — handle: ' + text);
+      }
+    }
+
+    function copyInquiryMessage() {
+      const service = document.getElementById('service-select').value;
+      const note = document.getElementById('project-note').value.trim();
+      const msg = `Hi duck.lk_! I checked out your portfolio (xducklk.github.io/Duck/). I'd like to collaborate on: ${service}${note ? ' — ' + note : ''}.`;
+      copyText(msg, 'DM message copied! Paste it on TikTok @duck.lk_');
+    }
+
+    // ============================================================
+    // 4. CATEGORY FILTER PILLS
+    // ============================================================
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+
+        filterButtons.forEach((b) => {
+          b.classList.remove('bg-white', 'text-zinc-950', 'font-bold', 'shadow-md');
+          b.classList.add('bg-zinc-900', 'text-zinc-300', 'border', 'border-white/10', 'font-medium');
+        });
+        btn.classList.remove('bg-zinc-900', 'text-zinc-300', 'border', 'border-white/10', 'font-medium');
+        btn.classList.add('bg-white', 'text-zinc-950', 'font-bold', 'shadow-md');
+
+        projectCards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          if (selected === 'all' || cat === selected) {
+            card.classList.remove('hidden');
+            card.classList.remove('assembled');
+            setTimeout(() => card.classList.add('assembled'), 40);
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // ============================================================
+    // 5. LIVE MULTILINGUAL QUOTE & TYPOGRAPHY PREVIEWER
+    // ============================================================
+    const quotesData = {
+      english: [
+        {
+          tag: 'Minimal · 01',
+          quote: '“Not every story needs noise—sometimes a dark screen and one honest line say it all.”',
+          sub: '9:16 Typography Frame'
+        },
+        {
+          tag: 'Late Night · 02',
+          quote: '“You outgrow the need to explain yourself when peace becomes your priority.”',
+          sub: 'Emotional Series'
+        },
+        {
+          tag: 'Satire · 03',
+          quote: '“Always online, zero replies—some statuses speak louder than paragraphs.”',
+          sub: 'duck.lk_ Originals'
+        }
+      ],
+      singlish: [
+        {
+          tag: 'Vibe · 01',
+          quote: '“Sila kathawalata antima පිටුවක් naha... mathakayan witharai ithuru wenne.”',
+          sub: 'Singlish Visuals'
+        },
+        {
+          tag: 'Mood · 02',
+          quote: '“Wachana adu unata, hithana dewal hari lokuයි.”',
+          sub: 'Midnight Carousel'
+        },
+        {
+          tag: 'Sarcasm · 03',
+          quote: '“Online hitiyata reply enne nathnam, eka thamai real life status eka.”',
+          sub: 'Sri Lankan Social Culture'
+        }
+      ],
+      tamil: [
+        {
+          tag: 'Emotional · 01',
+          quote: '“பேசாமல் விடும் மௌனங்களில் தான், அதிகமான அர்த்தங்கள் ஒளிந்திருக்கின்றன.”',
+          sub: 'Minimalist Dark Series'
+        },
+        {
+          tag: 'Romantic · 02',
+          quote: '“ஆயிரம் பேர் இருந்தாலும், மனம் தேடுவது என்னவோ உன் ஒரு குரலைத்தான்.”',
+          sub: 'Late Night Edits'
+        },
+        {
+          tag: 'Relatable · 03',
+          quote: '“சிரித்துக்கொண்டே கடந்து போகப் பழகிக்கொண்டால், வாழ்க்கை இன்னும் எளிதாகும்.”',
+          sub: 'duck.lk_ Originals'
+        }
+      ]
+    };
+
+    const quoteAccents = [['#f59e0b', '#ec4899'], ['#38bdf8', '#a855f7'], ['#34d399', '#38bdf8']];
+
+    function setQuoteLang(lang) {
+      ['english', 'singlish', 'tamil'].forEach((item) => {
+        const el = document.getElementById('btn-' + item);
+        if (item === lang) {
+          el.className = 'quote-lang-btn rounded-xl bg-white text-zinc-950 px-4 py-2 text-xs font-bold transition';
+        } else {
+          el.className = 'quote-lang-btn rounded-xl text-zinc-400 hover:text-white px-4 py-2 text-xs font-medium transition';
+        }
+      });
+
+      const container = document.getElementById('quote-cards-container');
+      container.innerHTML = quotesData[lang]
+        .map(
+          (item, i) => `
+          <div style="--q1:${quoteAccents[i % 3][0]};--q2:${quoteAccents[i % 3][1]}" class="quote-card rounded-3xl border border-white/10 bg-zinc-950 p-6 flex flex-col justify-between min-h-[235px] shadow-xl hover:border-sky-400/35 hover:-translate-y-1 transition duration-300">
+            <div class="flex items-center justify-between text-[11px] text-zinc-500">
+              <span>${item.tag}</span>
+              <span class="font-mono">@duck.lk_</span>
+            </div>
+            <p class="my-6 text-center text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">
+              ${item.quote}
+            </p>
+            <div class="text-center">
+              <span class="inline-block rounded-full border border-white/10 bg-zinc-900 px-3 py-1 text-[10px] tracking-wider uppercase text-zinc-400">
+                ${item.sub}
+              </span>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    setQuoteLang('english');
+
+    // ============================================================
+    // 6. CASE STUDY DETAILS MODAL
+    // ============================================================
+    const projectDetails = {
+      'tiktok-edits': {
+        badge: 'TikTok & Typography',
+        title: 'duck.lk_ — Short-Form Visual Storytelling & Quote Edits',
+        summary: 'A curated short-form TikTok channel blending emotional, romantic, and satirical storytelling tailored to Sri Lankan social culture across Sinhala, Singlish, Tamil, and English.',
+        bullets: [
+          '9:16 vertical typography edits engineered for instant readability on mobile screens.',
+          'High-contrast obsidian dark backgrounds paired with minimalist motion pacing.',
+          'Balances heartfelt reflection with sharp, relatable Sri Lankan cultural humor.'
+        ],
+        ctaLabel: 'Visit @duck.lk_ on TikTok',
+        ctaUrl: 'https://www.tiktok.com/@duck.lk_'
+      },
+      'squad-branding': {
+        badge: 'Branding & Squads',
+        title: 'Animal Squad & Akatsuki — Squad Identity & Community Architecture',
+        summary: 'Founded and designed visual identities and community structures for TikTok creator squads—spanning rapid viral growth to experimental community branding.',
+        bullets: [
+          'Animal Squad (Founder & Creator, 2024): Conceptualized and launched the squad in 2024, achieving rapid viral popularity within just a few days before concluding cleanly within 2024.',
+          'Akatsuki (Experimental Squad Initiative): Built official bio templates, recruitment graphics, and unified member title prefixes as a structured community experiment.',
+          'Designed scalable emblems and profile visuals optimized for small circular TikTok avatars.'
+        ],
+        ctaLabel: 'Request Squad Branding',
+        ctaUrl: '#contact'
+      }
+    };
+
+    function openProjectModal(key) {
+      const data = projectDetails[key];
+      if (!data) return;
+
+      document.getElementById('modal-badge').textContent = data.badge;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-summary').textContent = data.summary;
+
+      const bulletsEl = document.getElementById('modal-bullets');
+      bulletsEl.innerHTML = data.bullets.map((b) => `<li>${b}</li>`).join('');
+
+      const ctaWrap = document.getElementById('modal-cta-wrap');
+      const isExternal = data.ctaUrl.startsWith('http');
+      ctaWrap.innerHTML = `
+        <button onclick="closeProjectModal()" class="rounded-xl border border-white/10 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white transition">
+          Close
+        </button>
+        <a href="${data.ctaUrl}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="closeProjectModal()"'}
+           class="inline-flex items-center gap-1.5 rounded-xl bg-sky-400 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-sky-300 transition">
+          <span>${data.ctaLabel}</span>
+          ${isExternal ? '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>' : ''}
+        </a>
+      `;
+
+      const modal = document.getElementById('project-modal');
+      const panel = document.getElementById('modal-panel');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        panel.classList.remove('scale-95', 'opacity-0');
+        panel.classList.add('scale-100', 'opacity-100');
+      });
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('project-modal');
+      const panel = document.getElementById('modal-panel');
+      panel.classList.remove('scale-100', 'opacity-100');
+      panel.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProjectModal();
+    });
+  </script>
+</body>
+</html>
